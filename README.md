@@ -12,8 +12,6 @@ Gebruik je de standaard macOS-installatie van python.org, voer dan eenmalig dit 
 "/Applications/Python 3.12/Install Certificates.command"
 ```
 
-Een virtual environment installeert Python niet zelf: `python3.12 -m venv` maakt een
-omgeving met de interpreter die al op je computer is geïnstalleerd. Gebruik daarom hieronder expliciet `python3.12`. De bestaande `.venv` kan een oudere Python-versie bevatten; deze instructies maken een aparte `.venv312`.
 
 ```bash
 python3.12 -m venv .venv312
