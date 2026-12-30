@@ -25,6 +25,9 @@ class DataPreparationTest(unittest.TestCase):
                 "NL_load_actual_entsoe_transparency": [10, *range(8760), 40],
                 "NL_solar_generation_actual": [100, 5, *([10] * 8759), 15],
                 "NL_wind_onshore_generation_actual": [100, 10, *([20] * 8759), 30],
+                "NL_wind_offshore_generation_actual": [
+                    200, 10, *([20] * 8759), 40
+                ],
             }
         )
         return timestamps, raw
@@ -41,6 +44,7 @@ class DataPreparationTest(unittest.TestCase):
         self.assertEqual(profiles["load_mw"].iloc[:2].tolist(), [0, 1])
         self.assertEqual(profiles["solar_cf"].iloc[:2].tolist(), [0.5, 1.0])
         self.assertEqual(profiles["wind_cf"].iloc[:2].tolist(), [0.5, 1.0])
+        self.assertEqual(profiles["wind_offshore_cf"].iloc[:2].tolist(), [0.5, 1.0])
 
 
     def test_drops_a_small_number_of_incomplete_hours(self):
@@ -77,6 +81,7 @@ class HourlyBalanceTest(unittest.TestCase):
                 "load_mw": [100.0, 120.0, 90.0],
                 "solar_cf": [0.8, 0.5, 0.0],
                 "wind_cf": [0.4, 0.7, 0.3],
+                "wind_offshore_cf": [0.6, 0.3, 0.1],
             },
             index=pd.date_range("2019-01-01", periods=3, freq="h", tz="UTC"),
         )
@@ -86,6 +91,14 @@ class HourlyBalanceTest(unittest.TestCase):
         demand = network.loads_t.p_set.sum(axis=1)
 
         self.assertTrue((supply - demand).abs().max() < 1e-5)
+        self.assertEqual(
+            network.generators_t.p_max_pu["wind"].tolist(),
+            profiles["wind_cf"].tolist(),
+        )
+        self.assertEqual(
+            network.generators_t.p_max_pu["wind_offshore"].tolist(),
+            profiles["wind_offshore_cf"].tolist(),
+        )
 
     def test_snapshot_weight_applies_to_annual_cost_and_emissions(self):
         with open("config.yaml", encoding="utf-8") as file:
@@ -95,6 +108,7 @@ class HourlyBalanceTest(unittest.TestCase):
                 "load_mw": [100.0, 120.0],
                 "solar_cf": [0.8, 0.5],
                 "wind_cf": [0.4, 0.7],
+                "wind_offshore_cf": [0.6, 0.3],
             },
             index=pd.date_range("2017-01-01", periods=2, freq="h", tz="UTC"),
         )
