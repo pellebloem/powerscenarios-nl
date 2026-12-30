@@ -4,7 +4,7 @@
 
 Vereist Python 3.12 of nieuwer (meerdere vastgezette dependencies vereisen Python 3.12)
 
-Installeer eerst Python 3.12 als die nog niet op je computer staat, bijvoorbeeld met het macOS-installatiepakket van [python.org](https://www.python.org/downloads/macos/). Controleer in een terminal dat het commando `python3.12 --version` een versie `3.12.x` toont.
+Installeer eerst Python 3.12 als die nog niet op je computer staat, bijvoorbeeld met het macOS-installatiepakket van [python.org](https://www.python.org/downloads/macos/). Controleer in een terminal dat het commando `python3.12 --version` een versie `3.12.x` toont. Gebruik je de installer van python.org, voer dan ook eenmalig `Install Certificates.command` uit vanuit `Programma's > Python 3.12`; dit configureert certificaten voor HTTPS-downloads.
 
 ```bash
 python3.12 -m venv .venv312
