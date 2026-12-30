@@ -69,13 +69,23 @@ def run_all():
     costs_frame = pd.DataFrame(costs)
     costs_frame.to_csv(OUTPUT_DIR / "system_costs.csv", index=False)
 
-    plotted_capacities = capacities_frame.loc[capacities_frame.ne(0).any(axis=1)]
+    plotted_capacities = capacities_frame.loc[
+        capacities_frame.ne(0).any(axis=1)
+        | capacities_frame.index.isin(["nuclear", "wind", "wind_offshore"])
+    ].rename(
+        index={
+            "solar": "zon",
+            "wind": "wind op land",
+            "wind_offshore": "wind op zee",
+            "nuclear": "kernenergie",
+        }
+    )
     axes = plotted_capacities.T.plot(kind="bar", figsize=(10, 6))
-    axes.set_ylabel("Optimized capacity (MW)")
+    axes.set_ylabel("Geoptimaliseerd vermogen (MW)")
     axes.set_xlabel("Scenario")
-    axes.set_title("Generation capacity by scenario")
-    axes.legend(title="Technology")
-    axes.figure.tight_layout()
+    axes.set_title("Opgesteld vermogen per scenario")
+    axes.legend(title="Technologie", loc="upper left", bbox_to_anchor=(1.02, 1))
+    axes.figure.tight_layout(rect=(0, 0, 0.82, 1))
     axes.figure.savefig(OUTPUT_DIR / "capacity_mix.png", dpi=160)
     plt.close(axes.figure)
 
@@ -85,9 +95,9 @@ def run_all():
     axes = costs_in_billions.plot(
         kind="bar", figsize=(10, 6), color="#4472c4"
     )
-    axes.set_ylabel("Annualized system cost (billion EUR/year)")
+    axes.set_ylabel("Jaarlijkse systeemkosten (miljard €/jaar)")
     axes.set_xlabel("Scenario")
-    axes.set_title("Total system costs by scenario")
+    axes.set_title("Totale systeemkosten per scenario")
     axes.set_ylim(0, costs_in_billions.max() * 1.15)
     for container in axes.containers:
         axes.bar_label(container, fmt="%.2f", padding=3)
