@@ -21,7 +21,7 @@ def build_network(profiles, config, scenario, snapshot_weight=1.0):
     profiles = profiles.copy()
     if profiles.index.tz is not None:
         profiles.index = profiles.index.tz_convert(None)
-    required = {"load_mw", "solar_cf", "wind_cf"}
+    required = {"load_mw", "solar_cf", "wind_cf", "wind_offshore_cf"}
     if not required.issubset(profiles.columns):
         raise ValueError(f"Profiles must include {sorted(required)}.")
     if profiles.empty or profiles[list(required)].isna().any().any():
@@ -32,7 +32,7 @@ def build_network(profiles, config, scenario, snapshot_weight=1.0):
         raise ValueError("Snapshot weight must be a positive finite number.")
     if (profiles["load_mw"] < 0).any():
         raise ValueError("Load must be non-negative.")
-    for column in ("solar_cf", "wind_cf"):
+    for column in ("solar_cf", "wind_cf", "wind_offshore_cf"):
         if ((profiles[column] < 0) | (profiles[column] > 1)).any():
             raise ValueError(f"{column} must be between 0 and 1.")
 
@@ -51,6 +51,7 @@ def build_network(profiles, config, scenario, snapshot_weight=1.0):
     emissions = technologies["gas"]["co2_tonnes_per_mwh_th"]
     network.add("Carrier", "solar", co2_emissions=0.0)
     network.add("Carrier", "wind", co2_emissions=0.0)
+    network.add("Carrier", "wind_offshore", co2_emissions=0.0)
     network.add("Carrier", "gas", co2_emissions=emissions)
     network.add(
         "Carrier",
@@ -58,7 +59,11 @@ def build_network(profiles, config, scenario, snapshot_weight=1.0):
         co2_emissions=technologies["nuclear"]["co2_tonnes_per_mwh_th"],
     )
 
-    renewable_profiles = {"solar": "solar_cf", "wind": "wind_cf"}
+    renewable_profiles = {
+        "solar": "solar_cf",
+        "wind": "wind_cf",
+        "wind_offshore": "wind_offshore_cf",
+    }
     for name, technology in technologies.items():
         efficiency = technology["efficiency"]
         fuel_cost = technology.get("fuel_cost_eur_per_mwh_th", 0)
@@ -97,13 +102,19 @@ def build_network(profiles, config, scenario, snapshot_weight=1.0):
 
 
 def solve_scenario(
-    profiles, config, scenario, solver_name="highs", snapshot_weight=1.0
+    profiles,
+    config,
+    scenario,
+    solver_name="highs",
+    snapshot_weight=1.0,
+    solver_options=None,
 ):
     """Solve a scenario and return its optimized PyPSA network."""
     network = build_network(profiles, config, scenario, snapshot_weight)
+    options = {"user_bound_scale": -5, **(solver_options or {})}
     status, condition = network.optimize(
         solver_name=solver_name,
-        solver_options={"user_bound_scale": -5},
+        solver_options=options,
     )
     if status != "ok" or condition != "optimal":
         raise RuntimeError(f"Optimization failed: {status} / {condition}")
