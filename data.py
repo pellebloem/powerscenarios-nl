@@ -13,7 +13,7 @@ MAX_MISSING_FRACTION = 0.01
 
 
 def prepare_data(year=None, output_path=None):
-    """Write one year of Dutch load and normalized solar/wind profiles."""
+    """Write hourly load and normalized solar, onshore-wind, and offshore-wind profiles."""
     config = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))["data"]
     year = config["year"] if year is None else year
     columns = config["columns"]
@@ -62,7 +62,12 @@ def prepare_data(year=None, output_path=None):
 
     solar = selected[columns["solar"]]
     wind = selected[columns["wind"]]
-    for label, generation in (("solar", solar), ("wind", wind)):
+    wind_offshore = selected[columns["wind_offshore"]]
+    for label, generation in (
+        ("solar", solar),
+        ("onshore wind", wind),
+        ("offshore wind", wind_offshore),
+    ):
         if generation.max() <= 0 or generation.min() < 0:
             raise ValueError(f"OPSD {label} generation must be non-negative and non-zero.")
 
@@ -71,6 +76,7 @@ def prepare_data(year=None, output_path=None):
             "load_mw": selected[columns["load"]],
             "solar_cf": solar / solar.max(),
             "wind_cf": wind / wind.max(),
+            "wind_offshore_cf": wind_offshore / wind_offshore.max(),
         },
         index=selected.index,
     )
