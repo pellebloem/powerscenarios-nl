@@ -16,7 +16,7 @@ def annualized_capital_cost(technology, discount_rate):
     )
 
 
-def build_network(profiles, config, scenario):
+def build_network(profiles, config, scenario, snapshot_weight=1.0):
     """Create a one-bus network with extendable generation and a CO2 limit."""
     profiles = profiles.copy()
     if profiles.index.tz is not None:
@@ -28,6 +28,8 @@ def build_network(profiles, config, scenario):
         raise ValueError("Profiles must contain complete hourly observations.")
     if not profiles.index.is_monotonic_increasing or profiles.index.has_duplicates:
         raise ValueError("Profile timestamps must be unique and increasing.")
+    if not np.isfinite(snapshot_weight) or snapshot_weight <= 0:
+        raise ValueError("Snapshot weight must be a positive finite number.")
     if (profiles["load_mw"] < 0).any():
         raise ValueError("Load must be non-negative.")
     for column in ("solar_cf", "wind_cf"):
@@ -41,6 +43,7 @@ def build_network(profiles, config, scenario):
         raise ValueError("Scenario nuclear capacity must be within the configured limit.")
     network = pypsa.Network()
     network.set_snapshots(profiles.index)
+    network.snapshot_weightings = network.snapshot_weightings * snapshot_weight
     network.add("Carrier", "AC")
     network.add("Bus", "NL", carrier="AC")
     network.add("Load", "demand", bus="NL", p_set=profiles["load_mw"])
@@ -93,9 +96,11 @@ def build_network(profiles, config, scenario):
     return network
 
 
-def solve_scenario(profiles, config, scenario, solver_name="highs"):
+def solve_scenario(
+    profiles, config, scenario, solver_name="highs", snapshot_weight=1.0
+):
     """Solve a scenario and return its optimized PyPSA network."""
-    network = build_network(profiles, config, scenario)
+    network = build_network(profiles, config, scenario, snapshot_weight)
     status, condition = network.optimize(
         solver_name=solver_name,
         solver_options={"user_bound_scale": -5},
