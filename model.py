@@ -96,7 +96,10 @@ def build_network(profiles, config, scenario):
 def solve_scenario(profiles, config, scenario, solver_name="highs"):
     """Solve a scenario and return its optimized PyPSA network."""
     network = build_network(profiles, config, scenario)
-    status, condition = network.optimize(solver_name=solver_name)
+    status, condition = network.optimize(
+        solver_name=solver_name,
+        solver_options={"user_bound_scale": -5},
+    )
     if status != "ok" or condition != "optimal":
         raise RuntimeError(f"Optimization failed: {status} / {condition}")
     assert_hourly_balance(network)
