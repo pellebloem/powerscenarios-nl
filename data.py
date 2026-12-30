@@ -9,6 +9,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = ROOT / "config.yaml"
+MAX_MISSING_FRACTION = 0.01
 
 
 def prepare_data(year=None, output_path=None):
@@ -39,9 +40,25 @@ def prepare_data(year=None, output_path=None):
             f"OPSD data for {year} must contain every UTC hour "
             f"({expected_hours} observations); found {len(selected)}."
         )
-    if selected.isna().any().any():
-        missing = selected.columns[selected.isna().any()].tolist()
-        raise ValueError(f"Missing OPSD observations in {year}: {missing}")
+    incomplete_hours = selected.isna().any(axis=1)
+    missing_count = int(incomplete_hours.sum())
+    if missing_count > expected_hours * MAX_MISSING_FRACTION:
+        missing_columns = selected.columns[selected.isna().any()].tolist()
+        raise ValueError(
+            f"OPSD data for {year} has {missing_count} incomplete hours in "
+            f"{missing_columns}, exceeding the {MAX_MISSING_FRACTION:.0%} limit."
+        )
+    if missing_count:
+        missing_by_column = selected.isna().sum()
+        missing_summary = ", ".join(
+            f"{column}: {count}"
+            for column, count in missing_by_column[missing_by_column > 0].items()
+        )
+        print(
+            f"Dropping {missing_count} incomplete hourly observations for {year} "
+            f"({missing_summary})."
+        )
+        selected = selected.loc[~incomplete_hours]
 
     solar = selected[columns["solar"]]
     wind = selected[columns["wind"]]
