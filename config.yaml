@@ -1,6 +1,6 @@
 data:
   url: https://data.open-power-system-data.org/time_series/2020-10-06/time_series_60min_singleindex.csv
-  year: 2019
+  year: 2017
   columns:
     timestamp: utc_timestamp
     load: NL_load_actual_entsoe_transparency
