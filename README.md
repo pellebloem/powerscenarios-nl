@@ -1,10 +1,11 @@
 # Wat verandert er in een Nederlands stroomsysteem met een CO₂-limiet als er 1 GW kernenergie bijkomt?
 
 ## Uitvoeren
-Vereist Python 3.11 of nieuwer.
+
+Vereist Python 3.12 of nieuwer (meerdere vastgezette dependencies vereisen Python 3.12)
 
 ```bash
-python3.11 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
