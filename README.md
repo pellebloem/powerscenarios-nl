@@ -5,8 +5,8 @@
 Vereist Python 3.12 of nieuwer (meerdere vastgezette dependencies vereisen Python 3.12)
 
 ```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
+python3.12 -m venv .venv312
+source .venv312/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python data.py && python run.py
