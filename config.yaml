@@ -1,0 +1,61 @@
+data:
+  url: https://data.open-power-system-data.org/time_series/2020-10-06/time_series_60min_singleindex.csv
+  year: 2019
+  columns:
+    timestamp: utc_timestamp
+    load: NL_load_actual_entsoe_transparency
+    solar: NL_solar_generation_actual
+    wind: NL_wind_onshore_generation_actual
+
+model:
+  co2_limit_tonnes: 20000000
+  discount_rate: 0.07
+  nuclear_capacity_limit_mw: 1000
+  technologies:
+    solar:
+      pypsa_technology: solar-utility
+      investment_eur_per_kw: 707.2507
+      fixed_om_percent_per_year: 2.0089
+      lifetime_years: 35
+      variable_cost_eur_per_mwh: 0.0134
+      efficiency: 1.0
+    wind:
+      pypsa_technology: onwind
+      investment_eur_per_kw: 1494.4631
+      fixed_om_percent_per_year: 1.2514
+      lifetime_years: 27
+      variable_cost_eur_per_mwh: 2.0037
+      efficiency: 1.0
+    gas:
+      pypsa_technology: CCGT
+      investment_eur_per_kw: 1175.5067
+      fixed_om_percent_per_year: 3.3295
+      lifetime_years: 25
+      variable_cost_eur_per_mwh: 5.8775
+      fuel_cost_eur_per_mwh_th: 11.6278
+      efficiency: 0.56
+      co2_tonnes_per_mwh_th: 0.198
+    nuclear:
+      pypsa_technology: nuclear
+      investment_eur_per_kw: 10805.7038
+      fixed_om_percent_per_year: 1.27
+      lifetime_years: 40
+      variable_cost_eur_per_mwh: 4.459
+      fuel_cost_eur_per_mwh_th: 2.7974
+      efficiency: 0.326
+      co2_tonnes_per_mwh_th: 0
+  cost_source: https://github.com/PyPSA/technology-data/blob/master/outputs/costs_2020.csv
+
+scenarios:
+  A:
+    name: CO2-limiet, geen kernenergie
+    nuclear_capacity_mw: 0
+    gas_price_multiplier: 1.0
+  B:
+    name: CO2-limiet, maximaal 1 GW kernenergie
+    nuclear_capacity_mw: 1000
+    gas_price_multiplier: 1.0
+  C:
+    name: CO2-limiet, kernenergie en hogere gasprijs
+    nuclear_capacity_mw: 1000
+    gas_price_multiplier: 1.5
