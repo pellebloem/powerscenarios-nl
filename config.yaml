@@ -6,6 +6,7 @@ data:
     load: NL_load_actual_entsoe_transparency
     solar: NL_solar_generation_actual
     wind: NL_wind_onshore_generation_actual
+    wind_offshore: NL_wind_offshore_generation_actual
 
 model:
   co2_limit_tonnes: 20000000
@@ -25,6 +26,13 @@ model:
       fixed_om_percent_per_year: 1.2514
       lifetime_years: 27
       variable_cost_eur_per_mwh: 2.0037
+      efficiency: 1.0
+    wind_offshore:
+      pypsa_technology: offwind
+      investment_eur_per_kw: 2505.3781
+      fixed_om_percent_per_year: 2.5093
+      lifetime_years: 27
+      variable_cost_eur_per_mwh: 0.0267
       efficiency: 1.0
     gas:
       pypsa_technology: CCGT
