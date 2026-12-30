@@ -12,6 +12,7 @@ Gebruik je de standaard macOS-installatie van python.org, voer dan eenmalig dit 
 "/Applications/Python 3.12/Install Certificates.command"
 ```
 
+Om het script te runnen, gebruik dan:
 
 ```bash
 python3.12 -m venv .venv312
